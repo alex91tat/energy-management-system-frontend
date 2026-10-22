@@ -1,34 +1,62 @@
 import { AppBar, Button, Container, Toolbar, Typography } from '@mui/material'
-import LoginPage from '../features/auth/pages/LoginPage.tsx'
+import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../features/auth/AuthContext.tsx'
+import AppRoutes from './routes.tsx'
+
+const navButtonStyle = { '&.active': { backgroundColor: 'rgba(255, 255, 255, 0.18)' } }
 
 export default function App() {
     const { session, logout } = useAuth()
+    const navigate = useNavigate()
+
+    function handleLogout() {
+        logout()
+        navigate('/login', { replace: true })
+    }
 
     return (
         <>
             <AppBar position="static">
                 <Container maxWidth="md">
-                    <Toolbar disableGutters>
-                        <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                    <Toolbar disableGutters sx={{ gap: 0.5 }}>
+                        <Typography
+                            component={Link}
+                            to="/"
+                            variant="h6"
+                            noWrap
+                            sx={{ flexGrow: 1, color: 'inherit', textDecoration: 'none', fontWeight: 600 }}>
                             Energy Management
                         </Typography>
+                        {session?.role === 'ADMIN' && (
+                            <>
+                                <Button color="inherit" size="small" component={NavLink} to="/admin/users" sx={navButtonStyle}>
+                                    Users
+                                </Button>
+                                <Button color="inherit" size="small" component={NavLink} to="/admin/devices" sx={navButtonStyle}>
+                                    Devices
+                                </Button>
+                            </>
+                        )}
+                        {session?.role === 'CLIENT' && (
+                            <Button color="inherit" size="small" component={NavLink} to="/my-devices" sx={navButtonStyle}>
+                                My devices
+                            </Button>
+                        )}
+                        {session !== null && (
+                            <>
+                                <Typography variant="body2" sx={{ mx: 1, display: { xs: 'none', sm: 'block' } }}>
+                                    {session.username}
+                                </Typography>
+                                <Button color="inherit" size="small" onClick={handleLogout}>
+                                    Log out
+                                </Button>
+                            </>
+                        )}
                     </Toolbar>
                 </Container>
             </AppBar>
             <Container component="main" maxWidth="md" sx={{ py: { xs: 3, sm: 5 } }}>
-                {session === null ? (
-                    <LoginPage />
-                ) : (
-                    <>
-                        <Typography sx={{ mb: 2 }}>
-                            Logged in as {session.username} ({session.role}), id {session.userId}
-                        </Typography>
-                        <Button variant="outlined" onClick={logout}>
-                            Log out
-                        </Button>
-                    </>
-                )}
+                <AppRoutes />
             </Container>
         </>
     )

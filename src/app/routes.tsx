@@ -1,0 +1,30 @@
+import { Typography } from '@mui/material'
+import { Navigate, Route, Routes } from 'react-router'
+import { useAuth } from '../features/auth/AuthContext.tsx'
+import RequireRole from '../features/auth/components/RequireRole.tsx'
+import LoginPage from '../features/auth/pages/LoginPage.tsx'
+import { homePath } from '../features/auth/session.ts'
+import NotFoundPage from '../shared/pages/NotFoundPage.tsx'
+
+export default function AppRoutes() {
+    const { session } = useAuth()
+    const home = session === null ? '/login' : homePath(session.role)
+
+    return (
+        <Routes>
+            <Route path="/" element={<Navigate to={home} replace />} />
+            <Route path="/login" element={session === null ? <LoginPage /> : <Navigate to={home} replace />} />
+
+            <Route element={<RequireRole role="ADMIN" />}>
+                <Route path="/admin/users" element={<Typography variant="h1">Users</Typography>} />
+                <Route path="/admin/devices" element={<Typography variant="h1">Devices</Typography>} />
+            </Route>
+
+            <Route element={<RequireRole role="CLIENT" />}>
+                <Route path="/my-devices" element={<Typography variant="h1">My devices</Typography>} />
+            </Route>
+
+            <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+    )
+}

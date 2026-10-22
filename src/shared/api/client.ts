@@ -1,4 +1,4 @@
-import { loadSession } from '../../features/auth/session.ts'
+import { clearSession, loadSession } from '../../features/auth/session.ts'
 import { networkError, toApiError } from './errors.ts'
 
 const BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? ''
@@ -17,6 +17,10 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
         throw networkError()
     }
     if (!response.ok) {
+        if (response.status === 401 && path !== '/auth/login') {
+            clearSession()
+            window.location.assign('/login')
+        }
         throw await toApiError(response)
     }
     const text = await response.text()
