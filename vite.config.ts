@@ -3,6 +3,13 @@ import { defineConfig } from 'vite'
 
 export default defineConfig({
     plugins: [react()],
+    server: {
+        proxy: {
+            '/auth': 'http://localhost',
+            '/users': 'http://localhost',
+            '/devices': 'http://localhost',
+        },
+    },
     build: {
         chunkSizeWarningLimit: 600,
     },

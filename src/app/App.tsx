@@ -1,6 +1,10 @@
-import { AppBar, Container, Toolbar, Typography } from '@mui/material'
+import { AppBar, Button, Container, Toolbar, Typography } from '@mui/material'
+import LoginPage from '../features/auth/pages/LoginPage.tsx'
+import { useAuth } from '../features/auth/AuthContext.tsx'
 
 export default function App() {
+    const { session, logout } = useAuth()
+
     return (
         <>
             <AppBar position="static">
@@ -13,7 +17,18 @@ export default function App() {
                 </Container>
             </AppBar>
             <Container component="main" maxWidth="md" sx={{ py: { xs: 3, sm: 5 } }}>
-                <Typography variant="h1">It works</Typography>
+                {session === null ? (
+                    <LoginPage />
+                ) : (
+                    <>
+                        <Typography sx={{ mb: 2 }}>
+                            Logged in as {session.username} ({session.role}), id {session.userId}
+                        </Typography>
+                        <Button variant="outlined" onClick={logout}>
+                            Log out
+                        </Button>
+                    </>
+                )}
             </Container>
         </>
     )
