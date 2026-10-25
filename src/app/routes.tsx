@@ -5,6 +5,9 @@ import RequireRole from '../features/auth/components/RequireRole.tsx'
 import LoginPage from '../features/auth/pages/LoginPage.tsx'
 import { homePath } from '../features/auth/session.ts'
 import NotFoundPage from '../shared/pages/NotFoundPage.tsx'
+import EditUserPage from '../features/users/pages/EditUserPage.tsx'
+import NewUserPage from '../features/users/pages/NewUserPage.tsx'
+import UserListPage from '../features/users/pages/UserListPage.tsx'
 
 export default function AppRoutes() {
     const { session } = useAuth()
@@ -16,7 +19,9 @@ export default function AppRoutes() {
             <Route path="/login" element={session === null ? <LoginPage /> : <Navigate to={home} replace />} />
 
             <Route element={<RequireRole role="ADMIN" />}>
-                <Route path="/admin/users" element={<Typography variant="h1">Users</Typography>} />
+                <Route path="/admin/users" element={<UserListPage />} />
+                <Route path="/admin/users/new" element={<NewUserPage />} />
+                <Route path="/admin/users/:id" element={<EditUserPage />} />
                 <Route path="/admin/devices" element={<Typography variant="h1">Devices</Typography>} />
             </Route>
 
