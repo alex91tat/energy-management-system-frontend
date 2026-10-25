@@ -1,4 +1,3 @@
-import { Typography } from '@mui/material'
 import { Navigate, Route, Routes } from 'react-router'
 import { useAuth } from '../features/auth/AuthContext.tsx'
 import RequireRole from '../features/auth/components/RequireRole.tsx'
@@ -11,6 +10,7 @@ import UserListPage from '../features/users/pages/UserListPage.tsx'
 import DeviceListPage from '../features/devices/pages/DeviceListPage.tsx'
 import EditDevicePage from '../features/devices/pages/EditDevicePage.tsx'
 import NewDevicePage from '../features/devices/pages/NewDevicePage.tsx'
+import MyDevicesPage from '../features/devices/pages/MyDevicesPage.tsx'
 
 export default function AppRoutes() {
     const { session } = useAuth()
@@ -31,7 +31,7 @@ export default function AppRoutes() {
             </Route>
 
             <Route element={<RequireRole role="CLIENT" />}>
-                <Route path="/my-devices" element={<Typography variant="h1">My devices</Typography>} />
+                <Route path="/my-devices" element={<MyDevicesPage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />

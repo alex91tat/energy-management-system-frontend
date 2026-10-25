@@ -28,3 +28,8 @@ export function updateDevice(id: number, device: DeviceInput): Promise<Device> {
 export function deleteDevice(id: number): Promise<void> {
     return request<void>(`/devices/${id}`, { method: 'DELETE' })
 }
+
+export function listDevicesByUser(userId: string): Promise<Device[]> {
+    const query = new URLSearchParams({ user_id: userId })
+    return request<Device[]>(`/devices?${query}`)
+}
