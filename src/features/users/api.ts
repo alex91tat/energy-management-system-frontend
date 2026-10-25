@@ -28,3 +28,7 @@ export function updateUser(id: number, profile: UserProfile): Promise<User> {
 export function deleteUser(id: number): Promise<void> {
     return request<void>(`/users/${id}`, { method: 'DELETE' })
 }
+
+export function listClients(): Promise<User[]> {
+    return listUsers().then((users) => users.filter((user) => user.role === 'CLIENT'))
+}

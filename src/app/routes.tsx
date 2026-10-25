@@ -8,6 +8,9 @@ import NotFoundPage from '../shared/pages/NotFoundPage.tsx'
 import EditUserPage from '../features/users/pages/EditUserPage.tsx'
 import NewUserPage from '../features/users/pages/NewUserPage.tsx'
 import UserListPage from '../features/users/pages/UserListPage.tsx'
+import DeviceListPage from '../features/devices/pages/DeviceListPage.tsx'
+import EditDevicePage from '../features/devices/pages/EditDevicePage.tsx'
+import NewDevicePage from '../features/devices/pages/NewDevicePage.tsx'
 
 export default function AppRoutes() {
     const { session } = useAuth()
@@ -22,7 +25,9 @@ export default function AppRoutes() {
                 <Route path="/admin/users" element={<UserListPage />} />
                 <Route path="/admin/users/new" element={<NewUserPage />} />
                 <Route path="/admin/users/:id" element={<EditUserPage />} />
-                <Route path="/admin/devices" element={<Typography variant="h1">Devices</Typography>} />
+                <Route path="/admin/devices" element={<DeviceListPage />} />
+                <Route path="/admin/devices/new" element={<NewDevicePage />} />
+                <Route path="/admin/devices/:id" element={<EditDevicePage />} />
             </Route>
 
             <Route element={<RequireRole role="CLIENT" />}>
