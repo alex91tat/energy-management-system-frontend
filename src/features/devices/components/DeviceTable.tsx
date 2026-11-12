@@ -42,6 +42,10 @@ export default function DeviceTable({ devices, deletingId, onDelete }: DeviceTab
                                 </TableCell>
                                 <TableCell align="right">
                                     <Stack direction="row" spacing={1} sx={{ justifyContent: 'flex-end' }}>
+                                        <Button size="small" component={Link} to={`/admin/devices/${device.id}/consumption`}
+                                            state={{ deviceName: device.name }}>
+                                            Consumption
+                                        </Button>
                                         <Button size="small" component={Link} to={`/admin/devices/${device.id}`}>
                                             Edit
                                         </Button>

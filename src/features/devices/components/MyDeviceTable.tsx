@@ -1,4 +1,5 @@
-import { Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material'
+import { Button, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from '@mui/material'
+import { Link } from 'react-router'
 import type { Device } from '../types.ts'
 
 interface MyDeviceTableProps {
@@ -16,12 +17,13 @@ export default function MyDeviceTable({ devices }: MyDeviceTableProps) {
                             <TableCell>Max consumption</TableCell>
                             <TableCell>Description</TableCell>
                             <TableCell>Location</TableCell>
+                            <TableCell align="right">Actions</TableCell>
                         </TableRow>
                     </TableHead>
                     <TableBody>
                         {devices.length === 0 && (
                             <TableRow>
-                                <TableCell colSpan={4}>No devices are assigned to you yet.</TableCell>
+                                <TableCell colSpan={5}>No devices are assigned to you yet.</TableCell>
                             </TableRow>
                         )}
                         {devices.map((device) => (
@@ -30,6 +32,16 @@ export default function MyDeviceTable({ devices }: MyDeviceTableProps) {
                                 <TableCell>{device.max_consumption}</TableCell>
                                 <TableCell>{device.description ?? '—'}</TableCell>
                                 <TableCell>{device.location ?? '—'}</TableCell>
+                                <TableCell align="right">
+                                    <Button
+                                        size="small"
+                                        component={Link}
+                                        to={`/my-devices/${device.id}/consumption`}
+                                        state={{ deviceName: device.name }}
+                                    >
+                                        Consumption
+                                    </Button>
+                                </TableCell>
                             </TableRow>
                         ))}
                     </TableBody>

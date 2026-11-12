@@ -8,6 +8,7 @@ export default defineConfig({
             '/auth': 'http://localhost',
             '/users': 'http://localhost',
             '/devices': 'http://localhost',
+            '/monitoring': 'http://localhost',
         },
     },
     build: {

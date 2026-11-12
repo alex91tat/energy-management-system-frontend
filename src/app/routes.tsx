@@ -11,6 +11,7 @@ import DeviceListPage from '../features/devices/pages/DeviceListPage.tsx'
 import EditDevicePage from '../features/devices/pages/EditDevicePage.tsx'
 import NewDevicePage from '../features/devices/pages/NewDevicePage.tsx'
 import MyDevicesPage from '../features/devices/pages/MyDevicesPage.tsx'
+import ConsumptionPage from "../features/monitoring/pages/ConsumptionPage.tsx";
 
 export default function AppRoutes() {
     const { session } = useAuth()
@@ -28,10 +29,12 @@ export default function AppRoutes() {
                 <Route path="/admin/devices" element={<DeviceListPage />} />
                 <Route path="/admin/devices/new" element={<NewDevicePage />} />
                 <Route path="/admin/devices/:id" element={<EditDevicePage />} />
+                <Route path="/admin/devices/:id/consumption" element={<ConsumptionPage backPath="/admin/devices" />} />
             </Route>
 
             <Route element={<RequireRole role="CLIENT" />}>
                 <Route path="/my-devices" element={<MyDevicesPage />} />
+                <Route path="/my-devices/:id/consumption" element={<ConsumptionPage backPath="/my-devices" />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />
