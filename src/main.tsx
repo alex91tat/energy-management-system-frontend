@@ -5,6 +5,7 @@ import { BrowserRouter } from 'react-router'
 import App from './app/App.tsx'
 import theme from './app/theme.ts'
 import { AuthProvider } from './features/auth/AuthContext.tsx'
+import { RealtimeProvider } from './features/realtime/RealtimeContext.tsx'
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
@@ -12,7 +13,9 @@ createRoot(document.getElementById('root')!).render(
             <CssBaseline />
             <BrowserRouter>
                 <AuthProvider>
-                    <App />
+                    <RealtimeProvider>
+                        <App />
+                    </RealtimeProvider>
                 </AuthProvider>
             </BrowserRouter>
         </ThemeProvider>

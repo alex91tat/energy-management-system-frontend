@@ -1,7 +1,7 @@
 import { clearSession, loadSession } from '../../features/auth/session.ts'
 import { networkError, toApiError } from './errors.ts'
 
-const BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? ''
+export const BASE_URL: string = import.meta.env.VITE_API_BASE_URL ?? ''
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const headers = new Headers(init?.headers)
