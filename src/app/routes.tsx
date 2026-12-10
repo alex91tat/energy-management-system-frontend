@@ -12,6 +12,7 @@ import EditDevicePage from '../features/devices/pages/EditDevicePage.tsx'
 import NewDevicePage from '../features/devices/pages/NewDevicePage.tsx'
 import MyDevicesPage from '../features/devices/pages/MyDevicesPage.tsx'
 import ConsumptionPage from "../features/monitoring/pages/ConsumptionPage.tsx";
+import SupportChatPage from '../features/chat/pages/SupportChatPage.tsx'
 
 export default function AppRoutes() {
     const { session } = useAuth()
@@ -35,6 +36,7 @@ export default function AppRoutes() {
             <Route element={<RequireRole role="CLIENT" />}>
                 <Route path="/my-devices" element={<MyDevicesPage />} />
                 <Route path="/my-devices/:id/consumption" element={<ConsumptionPage backPath="/my-devices" />} />
+                <Route path="/support" element={<SupportChatPage />} />
             </Route>
 
             <Route path="*" element={<NotFoundPage />} />

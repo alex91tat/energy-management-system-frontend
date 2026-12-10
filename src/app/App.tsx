@@ -39,9 +39,14 @@ export default function App() {
                             </>
                         )}
                         {session?.role === 'CLIENT' && (
-                            <Button color="inherit" size="small" component={NavLink} to="/my-devices" sx={navButtonStyle}>
-                                My devices
-                            </Button>
+                            <>
+                                <Button color="inherit" size="small" component={NavLink} to="/my-devices" sx={navButtonStyle}>
+                                    My devices
+                                </Button>
+                                <Button color="inherit" size="small" component={NavLink} to="/support" sx={navButtonStyle}>
+                                    Support
+                                </Button>
+                            </>
                         )}
                         {session !== null && (
                             <>
