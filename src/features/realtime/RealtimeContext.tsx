@@ -17,6 +17,9 @@ interface RealtimeContextValue {
 
 const RealtimeContext = createContext<RealtimeContextValue | null>(null)
 
+const RECONNECT_DELAY_MS = 3000
+const POLICY_VIOLATION = 1008
+
 function socketUrl(): string {
     const base = BASE_URL !== '' ? BASE_URL : window.location.origin
     return `${base.replace(/^http/, 'ws')}/ws`
@@ -38,49 +41,66 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         if (token === null) return
 
-        const socket = new WebSocket(socketUrl())
-        socketRef.current = socket
-        socket.onopen = () => socket.send(JSON.stringify({ type: 'auth', token }))
-        socket.onclose = () => setConnected(false)
-        socket.onmessage = event => {
-            const message = JSON.parse(String(event.data)) as ServerMessage
-            switch (message.type) {
-                case 'auth_ok':
-                    setConnected(true)
-                    setSupportAdmin(message.support_admin)
-                    break
-                case 'notification':
-                    setNotifications(previous => [...previous, message])
-                    break
-                case 'chat_history':
-                    setConversations(previous => ({
-                        ...previous,
-                        [message.user_id]: { user_id: message.user_id, escalated: message.escalated, messages: message.messages },
-                    }))
-                    break
-                case 'conversations':
-                    setConversations(Object.fromEntries(message.conversations.map(conversation => [conversation.user_id, conversation])))
-                    break
-                case 'conversation_status':
-                    setConversations(previous => ({
-                        ...previous,
-                        [message.user_id]: { ...(previous[message.user_id] ?? emptyConversation(message.user_id)), escalated: message.escalated },
-                    }))
-                    break
-                case 'chat':
-                    setConversations(previous => {
-                        const current = previous[message.user_id] ?? emptyConversation(message.user_id)
-                        return { ...previous, [message.user_id]: { ...current, messages: [...current.messages, message] } }
-                    })
-                    break
+        let stopped = false
+        let retryTimer: number | undefined
+
+        function connect() {
+            const socket = new WebSocket(socketUrl())
+            socketRef.current = socket
+            socket.onopen = () => socket.send(JSON.stringify({ type: 'auth', token }))
+            socket.onclose = event => {
+                setConnected(false)
+                if (!stopped && event.code !== POLICY_VIOLATION) {
+                    retryTimer = window.setTimeout(connect, RECONNECT_DELAY_MS)
+                }
+            }
+            socket.onmessage = event => {
+                const message = JSON.parse(String(event.data)) as ServerMessage
+                switch (message.type) {
+                    case 'auth_ok':
+                        setConnected(true)
+                        setSupportAdmin(message.support_admin)
+                        break
+                    case 'notification':
+                        setNotifications(previous => [...previous, message])
+                        break
+                    case 'chat_history':
+                        setConversations(previous => ({
+                            ...previous,
+                            [message.user_id]: { user_id: message.user_id, escalated: message.escalated, messages: message.messages },
+                        }))
+                        break
+                    case 'conversations':
+                        setConversations(Object.fromEntries(message.conversations.map(conversation => [conversation.user_id, conversation])))
+                        break
+                    case 'conversation_status':
+                        setConversations(previous => ({
+                            ...previous,
+                            [message.user_id]: { ...(previous[message.user_id] ?? emptyConversation(message.user_id)), escalated: message.escalated },
+                        }))
+                        break
+                    case 'chat':
+                        setConversations(previous => {
+                            const current = previous[message.user_id] ?? emptyConversation(message.user_id)
+                            return { ...previous, [message.user_id]: { ...current, messages: [...current.messages, message] } }
+                        })
+                        break
+                }
             }
         }
 
+        connect()
+
         return () => {
-            socket.onopen = null
-            socket.onclose = null
-            socket.onmessage = null
-            socket.close()
+            stopped = true
+            window.clearTimeout(retryTimer)
+            const socket = socketRef.current
+            if (socket !== null) {
+                socket.onopen = null
+                socket.onclose = null
+                socket.onmessage = null
+                socket.close()
+            }
             socketRef.current = null
             setConnected(false)
             setSupportAdmin(false)
