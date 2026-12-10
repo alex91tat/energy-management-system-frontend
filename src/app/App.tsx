@@ -3,12 +3,14 @@ import { Link, NavLink, useNavigate } from 'react-router'
 import { useAuth } from '../features/auth/AuthContext.tsx'
 import AppRoutes from './routes.tsx'
 import NotificationSnackbar from '../features/realtime/components/NotificationSnackbar.tsx'
+import { useRealtime } from '../features/realtime/RealtimeContext.tsx'
 
 const navButtonStyle = { '&.active': { backgroundColor: 'rgba(255, 255, 255, 0.18)' } }
 
 export default function App() {
     const { session, logout } = useAuth()
     const navigate = useNavigate()
+    const { supportAdmin } = useRealtime()
 
     function handleLogout() {
         logout()
@@ -36,6 +38,11 @@ export default function App() {
                                 <Button color="inherit" size="small" component={NavLink} to="/admin/devices" sx={navButtonStyle}>
                                     Devices
                                 </Button>
+                                {supportAdmin && (
+                                    <Button color="inherit" size="small" component={NavLink} to="/admin/support" sx={navButtonStyle}>
+                                        Support
+                                    </Button>
+                                )}
                             </>
                         )}
                         {session?.role === 'CLIENT' && (

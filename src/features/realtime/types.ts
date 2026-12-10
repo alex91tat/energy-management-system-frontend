@@ -19,15 +19,17 @@ export interface ChatMessage {
     timestamp: string
 }
 
-export interface ChatHistory {
-    type: 'chat_history',
+export interface Conversation {
     user_id: number,
+    escalated: boolean,
     messages: ChatMessage[]
 }
 
 export type ServerMessage =
-    | { type: 'auth_ok', user_id: number, role: Role }
+    | { type: 'auth_ok', user_id: number, role: Role, support_admin: boolean }
     | { type: 'error', error: string }
     | OverconsumptionNotification
     | ChatMessage
-    | ChatHistory
+    | ({ type: 'chat_history' } & Conversation)
+    | { type: 'conversations', conversations: Conversation[] }
+    | { type: 'conversation_status', user_id: number, escalated: boolean }

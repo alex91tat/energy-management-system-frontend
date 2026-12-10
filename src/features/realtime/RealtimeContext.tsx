@@ -2,14 +2,17 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { BASE_URL } from '../../shared/api/client.ts'
 import { useAuth } from '../auth/AuthContext.tsx'
-import type { ChatMessage, OverconsumptionNotification, ServerMessage } from './types.ts'
+import type { Conversation, OverconsumptionNotification, ServerMessage } from './types.ts'
 
 interface RealtimeContextValue {
     connected: boolean
+    supportAdmin: boolean
     notifications: OverconsumptionNotification[]
     dismissNotification: () => void
-    conversations: Record<number, ChatMessage[]>
+    conversations: Record<number, Conversation>
     sendChat: (text: string) => void
+    sendAdminReply: (userId: number, text: string) => void
+    endChat: (userId: number) => void
 }
 
 const RealtimeContext = createContext<RealtimeContextValue | null>(null)
@@ -19,13 +22,18 @@ function socketUrl(): string {
     return `${base.replace(/^http/, 'ws')}/ws`
 }
 
+function emptyConversation(userId: number): Conversation {
+    return { user_id: userId, escalated: false, messages: [] }
+}
+
 export function RealtimeProvider({ children }: { children: ReactNode }) {
     const { session } = useAuth()
     const token = session?.token ?? null
     const socketRef = useRef<WebSocket | null>(null)
     const [connected, setConnected] = useState(false)
+    const [supportAdmin, setSupportAdmin] = useState(false)
     const [notifications, setNotifications] = useState<OverconsumptionNotification[]>([])
-    const [conversations, setConversations] = useState<Record<number, ChatMessage[]>>({})
+    const [conversations, setConversations] = useState<Record<number, Conversation>>({})
 
     useEffect(() => {
         if (token === null) return
@@ -36,17 +44,35 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
         socket.onclose = () => setConnected(false)
         socket.onmessage = event => {
             const message = JSON.parse(String(event.data)) as ServerMessage
-            if (message.type === 'auth_ok') {
-                setConnected(true)
-            } else if (message.type === 'notification') {
-                setNotifications(previous => [...previous, message])
-            } else if (message.type === 'chat_history') {
-                setConversations(previous => ({ ...previous, [message.user_id]: message.messages }))
-            } else if (message.type === 'chat') {
-                setConversations(previous => ({
-                    ...previous,
-                    [message.user_id]: [...(previous[message.user_id] ?? []), message],
-                }))
+            switch (message.type) {
+                case 'auth_ok':
+                    setConnected(true)
+                    setSupportAdmin(message.support_admin)
+                    break
+                case 'notification':
+                    setNotifications(previous => [...previous, message])
+                    break
+                case 'chat_history':
+                    setConversations(previous => ({
+                        ...previous,
+                        [message.user_id]: { user_id: message.user_id, escalated: message.escalated, messages: message.messages },
+                    }))
+                    break
+                case 'conversations':
+                    setConversations(Object.fromEntries(message.conversations.map(conversation => [conversation.user_id, conversation])))
+                    break
+                case 'conversation_status':
+                    setConversations(previous => ({
+                        ...previous,
+                        [message.user_id]: { ...(previous[message.user_id] ?? emptyConversation(message.user_id)), escalated: message.escalated },
+                    }))
+                    break
+                case 'chat':
+                    setConversations(previous => {
+                        const current = previous[message.user_id] ?? emptyConversation(message.user_id)
+                        return { ...previous, [message.user_id]: { ...current, messages: [...current.messages, message] } }
+                    })
+                    break
             }
         }
 
@@ -57,24 +83,38 @@ export function RealtimeProvider({ children }: { children: ReactNode }) {
             socket.close()
             socketRef.current = null
             setConnected(false)
+            setSupportAdmin(false)
             setNotifications([])
             setConversations({})
         }
     }, [token])
+
+    function send(message: object) {
+        const socket = socketRef.current
+        if (socket !== null && socket.readyState === WebSocket.OPEN) {
+            socket.send(JSON.stringify(message))
+        }
+    }
 
     function dismissNotification() {
         setNotifications(previous => previous.slice(1))
     }
 
     function sendChat(text: string) {
-        const socket = socketRef.current
-        if (socket !== null && socket.readyState === WebSocket.OPEN) {
-            socket.send(JSON.stringify({ type: 'chat', text }))
-        }
+        send({ type: 'chat', text })
+    }
+
+    function sendAdminReply(userId: number, text: string) {
+        send({ type: 'admin_reply', user_id: userId, text })
+    }
+
+    function endChat(userId: number) {
+        send({ type: 'end_chat', user_id: userId })
     }
 
     return (
-        <RealtimeContext.Provider value={{ connected, notifications, dismissNotification, conversations, sendChat }}>
+        <RealtimeContext.Provider
+            value={{ connected, supportAdmin, notifications, dismissNotification, conversations, sendChat, sendAdminReply, endChat }}>
             {children}
         </RealtimeContext.Provider>
     )
