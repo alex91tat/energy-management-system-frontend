@@ -31,7 +31,7 @@ Start the backend first (`docker compose up -d` and `bash scripts/deploy-monitor
 
     docker compose up -d --build
 
-Then open http://localhost. Use exactly this address: the support service only accepts WebSocket connections from `http://localhost`, so notifications and chat do not work from another address (for example `127.0.0.1`).
+Then open http://localhost. Use exactly this address: the support service only accepts WebSocket connections from the origin in its `ALLOWED_ORIGINS` (`http://localhost` locally), so notifications and chat do not work from another address (for example `127.0.0.1`).
 
 The image is built in two stages: Node builds the app, then nginx serves the built files. Traefik sends every request that isn't for `/auth`, `/users`, `/devices`, `/monitoring`, `/ws`, `/rabbitmq` or `/docs` to this container, so the app, the API and the WebSocket are on the same address.
 
@@ -40,6 +40,19 @@ To see data in the chart and get alerts, start the simulators from the backend r
 ## Stop
 
     docker compose down
+
+## Deployment on Azure and CI/CD
+
+The frontend runs on the same Azure VM as the backend (see the backend README), at http://9.205.249.218 while the VM is running.
+
+The pipeline is in `.gitlab-ci.yml` and runs on every push to `main`:
+
+1. **build** (CI): builds the image (this also runs the TypeScript build) and pushes it to this repository's GitLab Container Registry, tagged with the commit hash and with `latest`.
+2. **deploy** (CD): connects to the VM over SSH and runs `git pull`, `docker compose pull` and `docker compose up -d`, then deletes old images.
+
+It uses the same four GitLab CI/CD variables as the backend (`DEPLOY_HOST`, `DEPLOY_USER`, `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`).
+
+Locally no `.env` is needed and the image is built as `ds/frontend`. On the server, `.env` sets `IMAGE_PREFIX` and `IMAGE_TAG` (see `.env.example`), so the image is pulled from the registry instead of being built.
 
 ## Project structure
 
