@@ -1,7 +1,9 @@
 # DS2026_30441_Tat_Dragos_Assignment_3_Frontend
 # Energy Management System - Frontend
 
-Frontend for Distributed Systems Assignment 3, written in React with TypeScript (Vite, React Router, Material UI and MUI X Charts).
+> The original repository is on GitLab, where the CI/CD pipeline (`.gitlab-ci.yml`) runs and deploys the system to an Azure VM.
+
+Frontend for Distributed Systems course, written in React with TypeScript (Vite, React Router, Material UI and MUI X Charts).
 
 - **Admin**: creates, edits and deletes users and devices, assigns devices to clients, and can see the consumption chart of any device. The default admin (the one created at startup) also has a **Support** page, where they see every client conversation live and can answer.
 - **Client**: sees the devices assigned to them and the consumption chart of each one, gets a popup when a device goes over its maximum consumption, and can use the **Support** chat.
